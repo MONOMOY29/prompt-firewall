@@ -27,7 +27,7 @@ jackhhao Apache-2.0, deepset Apache-2.0, NotInject MIT.
 **Done:** scripts and hand-written test files. Scripts for data and gates were
 tried with stand-in data or the placeholder model only.
 
-**Not done yet:** `train.csv`, `val.csv` and test files (run `prepare_data.py`),
+**Not done yet:**
 real scores, results slide.
 
 **Others need:**
@@ -38,4 +38,4 @@ real scores, results slide.
   Use `data/demo_system_prompt.txt` for the output guard.
 - M4: take numbers only from `data/results.md`.
 
-**Next:** build the data, run gate 1 with the real model, send M2 the errors.
+**Next:** run gate 1 with the real model, send M2 the errors.
