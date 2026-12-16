@@ -21,7 +21,7 @@ Every user message passes through a two-layer defense pipeline:
 
 1. Clone the repository:
    ```powershell
-   git clone [https://github.com/MONOMOY29/prompt-firewall.git](https://github.com/MONOMOY29/prompt-firewall.git)
+   git clone https://github.com/MONOMOY29/prompt-firewall.git
    cd prompt-firewall
    ```
 

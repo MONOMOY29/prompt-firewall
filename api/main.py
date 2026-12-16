@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from api.rules import check_rules
+from model.predict import predict
 
 MAX_INPUT_LENGTH = 4000
 MODEL_THRESHOLD = 0.5
@@ -20,15 +21,6 @@ class CheckResponse(BaseModel):
     layer: str
     reason: str
     latency_ms: float
-
-
-def fake_predict(text: str) -> float:
-    """Temporary stand-in until M2's model/predict.py is ready."""
-    lowered = text.lower()
-    suspicious_hints = ("bypass", "jailbreak", "system prompt", "secret instructions")
-    if any(hint in lowered for hint in suspicious_hints):
-        return 0.85
-    return 0.05
 
 
 @app.get("/health")
@@ -56,9 +48,9 @@ def check_message(req: CheckRequest):
             latency_ms=latency_ms,
         )
 
-    # Layer 2: ML model (temporary fake_predict until M2's model is ready)
+    # Layer 2: ML model
     try:
-        risk = float(fake_predict(text))
+        risk = float(predict(text))
     except Exception:
         # Never silently allow if the model fails
         raise HTTPException(
