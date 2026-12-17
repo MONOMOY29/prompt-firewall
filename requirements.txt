@@ -1,3 +1,7 @@
 fastapi
 uvicorn
 pydantic
+-r model/requirements.txt
+pandas
+streamlit
+requests
