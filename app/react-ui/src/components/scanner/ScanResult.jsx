@@ -1,5 +1,7 @@
 import { AlertTriangle, Clock, Gauge, Layers, MessageSquareText } from "lucide-react";
+import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
+import { FlaggedText } from "../results/FlaggedText";
 import { VerdictBanner } from "../results/VerdictBanner";
 
 function formatRisk(risk) {
@@ -22,7 +24,13 @@ function formatLatency(latencyMs) {
   return `${Math.round(latencyMs)} ms`;
 }
 
-export function ScanResult({ result, error, isLoading }) {
+export function ScanResult({
+  result,
+  submittedText = "",
+  isSample = false,
+  error,
+  isLoading,
+}) {
   if (error) {
     return (
       <Card title="Inspection Result">
@@ -53,11 +61,14 @@ export function ScanResult({ result, error, isLoading }) {
     <Card
       title="Inspection Result"
       action={
-        isLoading ? (
-          <span className="text-xs font-medium text-[var(--text-muted)]">
-            Updating...
-          </span>
-        ) : null
+        <div className="flex items-center gap-2">
+          {isSample && <Badge variant="warning">SAMPLE DATA</Badge>}
+          {isLoading && (
+            <span className="text-xs font-medium text-[var(--text-muted)]">
+              Updating...
+            </span>
+          )}
+        </div>
       }
     >
       <div className="space-y-4">
@@ -104,6 +115,8 @@ export function ScanResult({ result, error, isLoading }) {
             {result.reason || "—"}
           </p>
         </div>
+
+        <FlaggedText text={submittedText} flagged={result.flagged} />
       </div>
     </Card>
   );
