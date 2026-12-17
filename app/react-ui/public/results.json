@@ -1,0 +1,35 @@
+{
+  "source": "M2 evaluate.py",
+  "split": "validation (val.csv, 1,950 rows)",
+  "note": "Trained on the same three data sources as val.csv; shows performance on our data, not on every attack type.",
+  "systems": [
+    {
+      "name": "Rules only",
+      "metrics": null
+    },
+    {
+      "name": "ProtectAI baseline",
+      "metrics": {
+        "accuracy": 89.2,
+        "precision": 98.2,
+        "recall": 79.3,
+        "f1": 87.7,
+        "missed_attacks": "197 of 952",
+        "false_blocks": "14 of 998",
+        "ms_per_message": 163
+      }
+    },
+    {
+      "name": "Our system",
+      "metrics": {
+        "accuracy": 97.5,
+        "precision": 98.0,
+        "recall": 96.9,
+        "f1": 97.4,
+        "missed_attacks": "30 of 952",
+        "false_blocks": "19 of 998",
+        "ms_per_message": 35
+      }
+    }
+  ]
+}
