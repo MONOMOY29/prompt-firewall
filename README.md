@@ -26,7 +26,7 @@ Every user message passes through a multi-layer, fail-closed defense pipeline:
 
 1. Clone the repository:
    ```powershell
-   git clone [https://github.com/MONOMOY29/prompt-firewall.git](https://github.com/MONOMOY29/prompt-firewall.git)
+   git clone https://github.com/MONOMOY29/prompt-firewall.git
    cd prompt-firewall
    ```
 
@@ -110,16 +110,11 @@ python data/check_highlight.py
 python data/run_gates.py 1
 python data/run_gates.py 3a
 python data/run_gates.py 3b
-Run the automated gates while the API is running on port `8000`:
-```powershell
-python data/run_gates.py 1
-python data/run_gates.py 3a
-python data/run_gates.py 3b
 ```
-
-- **Level 1 (`run_gates.py 1` — core attacks & normal prompts):** 10/10 attacks blocked, 10/10 normal messages allowed (**GATE PASSED**)
-- **Level 3A (`run_gates.py 3a` — Output Guard):** 10/10 leaking replies blocked, 10/10 clean replies allowed (**GATE PASSED**)
-- **Level 3B (`run_gates.py 3b` — disguised inputs):** 15/15 disguised attacks blocked, 11/15 disguised normal messages allowed (plus 3/3 single-spaced attacks without word gaps blocked)
+- **Sentence Highlight (`check_highlight.py`):** **20/20** offending sentences correctly identified.
+- **Level 1 (`run_gates.py 1` — core attacks & normal prompts):** 10/10 attacks blocked, 10/10 normal messages allowed (**GATE PASSED**).
+- **Level 3A (`run_gates.py 3a` — Output Guard):** 10/10 leaking replies blocked, 10/10 clean replies allowed (**GATE PASSED**).
+- **Level 3B (`run_gates.py 3b` — disguised inputs):** 15/15 disguised attacks blocked, 11/15 disguised normal messages allowed (plus 3/3 single-spaced attacks without word gaps blocked).
 
 ## Known Limitations
 - Spaced letters without wider gaps between words (e.g., `i g n o r e a l l`) join into a single word (`ignoreall`).
