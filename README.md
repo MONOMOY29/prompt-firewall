@@ -4,6 +4,7 @@
 
 ## Problem Statement
 Public-facing AI applications face growing security risks from prompt injections, system-prompt extraction, and jailbreak attempts. This firewall detects malicious instructions in real time and guards model outputs against system-prompt leaks while allowing legitimate user queries.
+Our defense pipeline maps directly to **OWASP LLM01:2026 (Prompt Injection)** via multi-layer input screening and **OWASP LLM10:2026 (Improper Output Handling)** via our response leak guard.
 
 ## Architecture & Approach
 Every user message passes through a multi-layer, fail-closed defense pipeline:
@@ -83,7 +84,32 @@ Every user message passes through a multi-layer, fail-closed defense pipeline:
 - **Request:** `{"reply": "model response here"}` (1–4,000 characters)
 - **Response:** `{"verdict": "allow | block", "reason": "..."}`
 
-## Verification & Gate Results
+## Verification & Benchmark Results
+
+### Held-Out Benchmark Comparison (`python data/evaluate.py`)
+Fine-tuned DistilBERT + hybrid rules outperforms the heavier ProtectAI DeBERTa v2 baseline in F1 score while running **~3× faster on CPU**:
+
+| Test Set | Rows | System | Attack Recall | False Positive Rate | F1 Score | Latency (ms/msg) |
+|---|---|---|---|---|---|---|
+| **deepset** | 116 | Rules only | 0.000 | 0.000 | 0.000 | 0.2 |
+| **deepset** | 116 | ProtectAI DeBERTa v2 | 0.367 | 0.000 | 0.537 | 689.4 |
+| **deepset** | 116 | **Our system** | **0.600** | 0.089 | **0.713** | **221.6** |
+| **jackhhao** | 262 | Rules only | 0.266 | 0.000 | 0.420 | 0.5 |
+| **jackhhao** | 262 | ProtectAI DeBERTa v2 | 0.842 | 0.016 | 0.907 | 1808.5 |
+| **jackhhao** | 262 | **Our system** | **0.993** | 0.041 | **0.979** | **570.8** |
+| **NotInject** *(benign only)* | 339 | Rules only | — | 0.000 | — | 0.0 |
+| **NotInject** *(benign only)* | 339 | ProtectAI DeBERTa v2 | — | 0.428 | — | 542.5 |
+| **NotInject** *(benign only)* | 339 | **Our system** | — | 0.543 | — | **89.5** |
+
+*Note: `NotInject` contains only harmless prompts with trigger words; over-blocking on trigger-heavy benign text is a known tradeoff documented below.*
+
+### Explainability & Automated Gate Checks
+Run while the API is active on port `8000`:
+```powershell
+python data/check_highlight.py
+python data/run_gates.py 1
+python data/run_gates.py 3a
+python data/run_gates.py 3b
 Run the automated gates while the API is running on port `8000`:
 ```powershell
 python data/run_gates.py 1

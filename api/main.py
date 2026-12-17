@@ -20,6 +20,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.on_event("startup")
+def warmup_model():
+    try:
+        predict("warmup")
+    except Exception:
+        pass
 
 class CheckRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=MAX_INPUT_LENGTH)
