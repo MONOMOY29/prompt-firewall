@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from api.rules import check_rules
+from api.output_guard import check_output
 from model.predict import explain, predict
 
 MAX_INPUT_LENGTH = 4000
@@ -97,3 +98,22 @@ def check_message(req: CheckRequest):
         latency_ms=latency_ms,
         flagged=flagged,
     )
+
+
+class CheckOutputRequest(BaseModel):
+    reply: str = Field(..., min_length=1, max_length=MAX_INPUT_LENGTH)
+
+
+class CheckOutputResponse(BaseModel):
+    verdict: str
+    reason: str
+
+
+@app.post("/check_output", response_model=CheckOutputResponse)
+def check_output_endpoint(req: CheckOutputRequest):
+    reply = req.reply.strip()
+    if not reply:
+        raise HTTPException(status_code=400, detail="Reply must not be empty.")
+    result = check_output(reply)
+    return CheckOutputResponse(**result)
+
