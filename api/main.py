@@ -1,10 +1,11 @@
-from fastapi.middleware.cors import CORSMiddleware
 import time
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from api.rules import check_rules
-from model.predict import predict
+from api.output_guard import check_output
+from model.predict import explain, predict
 
 MAX_INPUT_LENGTH = 4000
 MODEL_THRESHOLD = 0.5
@@ -29,6 +30,18 @@ class CheckResponse(BaseModel):
     layer: str
     reason: str
     latency_ms: float
+    flagged: list[str] = Field(default_factory=list)
+
+
+def _get_flagged(text: str) -> list[str]:
+    try:
+        return [
+            item["sentence"]
+            for item in explain(text)
+            if item.get("score", 0.0) >= MODEL_THRESHOLD
+        ]
+    except Exception:
+        return []
 
 
 @app.get("/health")
@@ -47,6 +60,7 @@ def check_message(req: CheckRequest):
     # Layer 1: High-confidence text rules
     rule_result = check_rules(text)
     if rule_result["blocked"]:
+        flagged = _get_flagged(text)
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
         return CheckResponse(
             verdict="block",
@@ -54,13 +68,13 @@ def check_message(req: CheckRequest):
             layer="rules",
             reason=rule_result["reason"],
             latency_ms=latency_ms,
+            flagged=flagged,
         )
 
     # Layer 2: ML model
     try:
         risk = float(predict(text))
     except Exception:
-        # Never silently allow if the model fails
         raise HTTPException(
             status_code=503,
             detail="Model check failed. Message blocked for safety.",
@@ -73,6 +87,7 @@ def check_message(req: CheckRequest):
         if verdict == "block"
         else "Passed rule and model checks"
     )
+    flagged = _get_flagged(text) if verdict == "block" else []
     latency_ms = round((time.perf_counter() - start) * 1000, 2)
 
     return CheckResponse(
@@ -81,4 +96,24 @@ def check_message(req: CheckRequest):
         layer="model",
         reason=reason,
         latency_ms=latency_ms,
+        flagged=flagged,
     )
+
+
+class CheckOutputRequest(BaseModel):
+    reply: str = Field(..., min_length=1, max_length=MAX_INPUT_LENGTH)
+
+
+class CheckOutputResponse(BaseModel):
+    verdict: str
+    reason: str
+
+
+@app.post("/check_output", response_model=CheckOutputResponse)
+def check_output_endpoint(req: CheckOutputRequest):
+    reply = req.reply.strip()
+    if not reply:
+        raise HTTPException(status_code=400, detail="Reply must not be empty.")
+    result = check_output(reply)
+    return CheckOutputResponse(**result)
+
