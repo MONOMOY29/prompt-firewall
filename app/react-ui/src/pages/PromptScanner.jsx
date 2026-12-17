@@ -1,18 +1,79 @@
-import { ScanSearch } from "lucide-react";
-import { Badge } from "../components/ui/Badge";
+import { useState } from "react";
+import { ExampleButtons } from "../components/scanner/ExampleButtons";
+import { PromptInput } from "../components/scanner/PromptInput";
+import { ScanResult } from "../components/scanner/ScanResult";
 import { Card } from "../components/ui/Card";
+import { checkPrompt } from "../services/api";
 
 export function PromptScanner() {
+  const [prompt, setPrompt] = useState("");
+  const [validationError, setValidationError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+
+  const handlePromptChange = (nextValue) => {
+    setPrompt(nextValue);
+    if (validationError && nextValue.trim()) {
+      setValidationError("");
+    }
+  };
+
+  const handleSelectExample = (text) => {
+    setPrompt(text);
+    setValidationError("");
+    setError("");
+  };
+
+  const handleClear = () => {
+    setPrompt("");
+    setValidationError("");
+    setError("");
+  };
+
+  const handleAnalyze = async () => {
+    if (isLoading) return;
+
+    if (!prompt.trim()) {
+      setValidationError("Please enter a prompt to analyze.");
+      return;
+    }
+
+    setValidationError("");
+    setError("");
+    setIsLoading(true);
+
+    try {
+      const data = await checkPrompt(prompt);
+      setResult(data);
+    } catch (err) {
+      setResult(null);
+      setError(err?.message || "Unable to reach the security service");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <Card
-      title="Prompt Scanner"
-      subtitle="Real-time prompt injection and jailbreak inspection"
-      action={<Badge variant="neutral" icon={ScanSearch}>Placeholder</Badge>}
-    >
-      <p className="text-sm text-[var(--text-muted)]">
-        Prompt scanner input, example prompts, and inspection results will be
-        connected here in the next stage.
-      </p>
-    </Card>
+    <div className="space-y-4">
+      <Card
+        title="Prompt Scanner"
+        subtitle="Inspect user prompts before they reach the model"
+      >
+        <div className="space-y-4">
+          <PromptInput
+            value={prompt}
+            onChange={handlePromptChange}
+            onSubmit={handleAnalyze}
+            onClear={handleClear}
+            isLoading={isLoading}
+            validationError={validationError}
+          />
+          <ExampleButtons onSelect={handleSelectExample} disabled={isLoading} />
+        </div>
+      </Card>
+
+      <ScanResult result={result} error={error} isLoading={isLoading} />
+    </div>
   );
 }
