@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, BarChart3, Info } from "lucide-react";
 import { ComparisonChart } from "../components/analytics/ComparisonChart";
 import { ResultsTable } from "../components/analytics/ResultsTable";
+import { TestResultsTable } from "../components/analytics/TestResultsTable";
 import { Badge } from "../components/ui/Badge";
 import { Card } from "../components/ui/Card";
 
@@ -94,6 +95,7 @@ export function Analytics() {
 
       <ResultsTable systems={data.systems} />
       <ComparisonChart systems={data.systems} />
+      <TestResultsTable />
     </div>
   );
 }
