@@ -1,3 +1,4 @@
+from fastapi.middleware.cors import CORSMiddleware
 import time
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -9,6 +10,13 @@ MAX_INPUT_LENGTH = 4000
 MODEL_THRESHOLD = 0.5
 
 app = FastAPI(title="Prompt Injection & Jailbreak Firewall")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class CheckRequest(BaseModel):
