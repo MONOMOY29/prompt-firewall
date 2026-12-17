@@ -15,7 +15,7 @@ Every user message passes through a multi-layer defense pipeline:
 - `data/` — Datasets, gate examples, demo system prompt, and evaluation scripts (M1)
 - `model/` — Model training notebook, inference (`predict`, `explain`), and evaluation code (M2)
 - `api/` — FastAPI backend, rule engine, and output guard (M3)
-- `app/` — Demo interface (M4)
+- `app/` — React demo UI (`app/react-ui/`) and Streamlit fallback UI (`app/app.py`) (M4)
 - `docs/` — Presentation and project documentation (M4)
 
 ## Setup & Run Locally (Windows PowerShell)
@@ -43,12 +43,19 @@ Every user message passes through a multi-layer defense pipeline:
    ```
    Wait until `Application startup complete.` appears (interactive docs at `http://localhost:8000/docs`).
 
-5. Start the demo UI (Terminal 2, with `.venv` active):
+5. Start the React demo UI (Terminal 2 — requires Node.js):
+   ```powershell
+   cd app/react-ui
+   npm install
+   npm run dev
+   ```
+   Open the `localhost` URL shown in the terminal (e.g., `http://localhost:5173` or `http://localhost:5174`).
+
+6. **Fallback UI (Streamlit, optional):** If Node.js is not installed, run from the repo root with `.venv` active:
    ```powershell
    python -m streamlit run app/app.py
    ```
    Open `http://localhost:8501`, switch **API mode** to **Real**, and test prompts.
-
 ## API Contract
 
 ### `POST http://localhost:8000/check`
