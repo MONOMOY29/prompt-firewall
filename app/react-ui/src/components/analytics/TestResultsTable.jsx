@@ -21,7 +21,7 @@ const TEST_RESULTS = [
     weCatch: "n/a",
     protectAiCatches: "n/a",
     weWronglyBlock: "54.3%",
-    protectAiWronglyBlocks: "43.4%",
+    protectAiWronglyBlocks: "42.8%",
   },
 ];
 
